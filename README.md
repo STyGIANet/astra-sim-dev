@@ -14,7 +14,7 @@ If you are interested in synthesizing new topologies, refer to the `synthesis` f
 ## Building Harvest
 
 ### Update dependencies
-Please make the following edit to `extern/graph_frontend/chakra/.pyproject.toml`: 
+Please make the following edit to `extern/graph_frontend/chakra/pyproject.toml`: 
 
 Remove `"protobuf==5.*"`, and replace with `"protobuf",`
 ```bash
@@ -29,6 +29,7 @@ dependencies = [
 ### Install Chakra
 
 ```bash
+cd /app/astra-sim
 ./utils/install_chakra.sh
 ```
 
@@ -48,6 +49,24 @@ Experiment scripts are located in:
 cd acad/scripts
 ```
 
+### Microbenchmark (optional)
+
+A smaller run of the Figure 5 experiment: recursive doubling (`halvingDoubling`) only, with Harvest, BvN, and static topologies. It runs 72 experiments and reproduces Figures 5(a), 5(e), and 5(h). First generate the configuration files, then run:
+
+```bash
+./generate-optical-configs.sh
+./run-microbenchmark.sh 1 N_CORES
+```
+
+`N_CORES` is the number of parallel experiments (threads) your system can run; check with `lscpu`. For example, `./run-microbenchmark.sh 1 20`. The script runs the simulations, collects the results into a CSV, and generates the heatmaps. When it finishes, it prints the time taken and the number of parallel threads used, and appends the same line to `acad/microbenchmark/timing.txt`. **On 20 parallel threads, the full run of 72 experiments took 21 minutes 18 seconds (1278 s).** The longest single experiment, the 1 GB static run, took up to 17 minutes, so it accounts for most of the total. Everything is written to `astra-sim/acad/microbenchmark/` (simulator logs, the CSV, the PNGs, and `timing.txt`):
+
+| Paper figure | Generated file |
+| --- | --- |
+| Figure 5(a) | `microbenchmark/64-halvingDoubling-800-500-500-static-harvest12,8.png` |
+| Figure 5(e) | `microbenchmark/64-halvingDoubling-800-500-500-bvn-harvest12,8.png` |
+| Figure 5(h) | `microbenchmark/64-halvingDoubling-800-500-500-best-harvest12,8.png` |
+
+---
 ### Reproducing Figure 5
 
 First, we generate the configuration files needed to run the simulator for Figure 5:
